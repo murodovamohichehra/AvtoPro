@@ -1,0 +1,174 @@
+
+{% extends 'cars/base.html' %}
+
+{% block title %}Avtomobillar | AvtoPro{% endblock %}
+
+{% block content %}
+
+<h1 class="page-title">🚘 Avtomobillar ro‘yxati</h1>
+
+<div class="card">
+
+    <form method="GET"
+          style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:25px;">
+
+        <input
+            type="text"
+            name="q"
+            value="{{ query }}"
+            placeholder="Rusum yoki modelni qidiring..."
+            style="padding:12px; border:1px solid #cbd5e1;
+            border-radius:8px; flex:1; min-width:180px;"
+        >
+
+        <select name="sort"
+                style="padding:12px; border:1px solid #cbd5e1;
+                border-radius:8px;">
+
+            <option value="">Odatiy tartib</option>
+
+            <option value="cheap"
+                {% if sort == 'cheap' %}selected{% endif %}>
+                Eng arzon
+            </option>
+
+            <option value="expensive"
+                {% if sort == 'expensive' %}selected{% endif %}>
+                Eng qimmat
+            </option>
+
+            <option value="new"
+                {% if sort == 'new' %}selected{% endif %}>
+                Eng yangi
+            </option>
+
+        </select>
+
+        <button class="btn" type="submit">🔍 Qidirish</button>
+
+        <a href="{% url 'car_list' %}"
+           class="btn"
+           style="background:#64748b;">
+            Tozalash
+        </a>
+
+    </form>
+
+    <div style="display:flex; justify-content:space-between;
+                align-items:center; margin-bottom:20px;">
+        <h3>Jami avtomobillar: {{ cars|length }}</h3>
+
+        <a href="{% url 'car_add' %}" class="btn">
+            + Avtomobil qo‘shish
+        </a>
+    </div>
+
+    <div style="overflow-x:auto;">
+
+        <table style="width:100%; border-collapse:collapse;
+                      text-align:left; min-width:750px;">
+
+            <thead>
+                <tr style="background:#eff6ff;">
+                    <th style="padding:15px;">№</th>
+                    <th style="padding:15px;">Rasm</th>
+                    <th style="padding:15px;">Rusumi</th>
+                    <th style="padding:15px;">Modeli</th>
+                    <th style="padding:15px;">Yili</th>
+                    <th style="padding:15px;">Rangi</th>
+                    <th style="padding:15px;">Narxi</th>
+                    <th style="padding:15px;">Amallar</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for car in cars %}
+
+                <tr style="border-bottom:1px solid #e2e8f0;">
+
+                    <td style="padding:12px;">
+                        {{ forloop.counter }}
+                    </td>
+
+                    <td style="padding:10px;">
+                        {% if car.image %}
+                            <img src="{{ car.image.url }}"
+                                 width="90"
+                                 height="65"
+                                 style="object-fit:cover;
+                                 border-radius:8px;">
+                        {% else %}
+                            Rasm yo‘q
+                        {% endif %}
+                    </td>
+
+                  <td style="padding:12px;">
+    <a href="{% url 'car_detail' car.id %}">
+        {{ car.brand }}
+    </a>
+</td>
+
+<td style="padding:12px;">
+    <a href="{% url 'car_detail' car.id %}">
+        {{ car.model }}
+    </a>
+</td>
+
+                    <td style="padding:12px;">
+                        {{ car.year }}
+                    </td>
+
+                    <td style="padding:12px;">
+                        {{ car.color }}
+                    </td>
+
+                    <td style="padding:12px; color:#2563eb;
+                               font-weight:bold;">
+                        {{ car.price }} so‘m
+                    </td>
+
+                    <td style="padding:12px; white-space:nowrap;">
+
+                        <a href="{% url 'car_edit' car.pk %}"
+                           style="text-decoration:none;">
+                            ✏️
+                        </a>
+
+                        <form method="POST"
+                              action="{% url 'car_delete' car.pk %}"
+                              style="display:inline;">
+                            {% csrf_token %}
+
+                            <button type="submit"
+                                onclick="return confirm('Avtomobilni o‘chirmoqchimisiz?')"
+                                style="border:none; background:none;
+                                cursor:pointer; font-size:17px;">
+                                🗑️
+                            </button>
+                        </form>
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="8"
+                        style="padding:30px; text-align:center;">
+                        Avtomobillar topilmadi.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

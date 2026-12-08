@@ -1,0 +1,33 @@
+{% extends 'cars/base.html' %}
+
+{% block content %}
+
+<div class="card">
+    <h2>{{ car.brand }} {{ car.model }}</h2>
+
+    {% if car.image %}
+        <img src="{{ car.image.url }}"
+             alt="{{ car.brand }} {{ car.model }}"
+             style="width:100%; max-width:600px; height:350px; object-fit:cover; border-radius:12px;">
+    {% else %}
+        <p>Rasm mavjud emas</p>
+    {% endif %}
+
+    <h3>Avtomobil ma'lumotlari</h3>
+
+    <p><b>Rusumi:</b> {{ car.brand }}</p>
+    <p><b>Modeli:</b> {{ car.model }}</p>
+    <p><b>Ishlab chiqarilgan yili:</b> {{ car.year }}</p>
+    <p><b>Rangi:</b> {{ car.color }}</p>
+    <p><b>Narxi:</b> {{ car.price }} so'm</p>
+
+    <a href="{% url 'car_edit' car.id %}" class="btn">
+        Tahrirlash
+    </a>
+
+    <a href="{% url 'car_list' %}" class="btn">
+        Orqaga
+    </a>
+</div>
+
+{% endblock %}

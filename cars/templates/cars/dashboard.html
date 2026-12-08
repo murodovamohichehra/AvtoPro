@@ -1,0 +1,158 @@
+
+{% extends 'cars/base.html' %}
+
+{% block title %}Dashboard | AvtoPro{% endblock %}
+
+{% block content %}
+
+<h1 class="page-title">📊 Dashboard</h1>
+
+<p style="color:#64748b; margin-bottom:25px;">
+    Avtomobillar tizimining umumiy statistikasi
+</p>
+
+<div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:20px;">
+
+    <div class="card">
+        <div style="font-size:35px;">🚘</div>
+        <p style="color:#64748b; margin-top:15px;">Jami avtomobillar</p>
+        <h1 style="color:#2563eb; margin-top:10px;">
+            {{ total_cars }}
+        </h1>
+    </div>
+
+    <div class="card">
+        <div style="font-size:35px;">🏷️</div>
+        <p style="color:#64748b; margin-top:15px;">Avtomobil rusumlari</p>
+        <h1 style="color:#16a34a; margin-top:10px;">
+            {{ total_brands }}
+        </h1>
+    </div>
+
+    <div class="card">
+        <div style="font-size:35px;">💰</div>
+        <p style="color:#64748b; margin-top:15px;">Umumiy avtomobil qiymati</p>
+        <h1 style="color:#ea580c; margin-top:10px; font-size:25px;">
+            {{ total_value|floatformat:0 }} so'm
+        </h1>
+    </div>
+
+</div>
+
+<div class="card" style="margin-top:25px;">
+    <h2>🚗 AvtoPro tizimiga xush kelibsiz!</h2>
+
+    <p style="color:#64748b; margin-top:12px;">
+        Bu platforma orqali avtomobillarni qo‘shish,
+        tahrirlash, o‘chirish va ularni boshqarish mumkin.
+    </p>
+
+    <a href="{% url 'car_list' %}" class="btn" style="margin-top:20px;">
+        Avtomobillar ro‘yxatini ko‘rish →
+    </a>
+</div>
+
+<div class="card" style="margin-top:25px;">
+    <h2>📈 Avtomobillar rusumlari statistikasi</h2>
+    <p style="color:#64748b; margin:10px 0 20px;">
+        Har bir rusum bo‘yicha avtomobillar soni
+    </p>
+
+    <canvas id="brandChart" height="120"></canvas>
+</div>
+
+<div class="card" style="margin-top:25px;">
+    <h2>🥧 Avtomobillar ulushi</h2>
+    <p style="color:#64748b; margin:10px 0 20px;">
+        Rusumlar bo‘yicha umumiy taqsimot
+    </p>
+
+    <div style="max-width:450px; margin:auto;">
+        <canvas id="pieChart"></canvas>
+    </div>
+</div>
+
+{{ brand_stats|json_script:"brand-data" }}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+const brandData = JSON.parse(
+    document.getElementById('brand-data').textContent
+);
+
+const labels = brandData.map(item => item.brand);
+const counts = brandData.map(item => item.count);
+
+new Chart(document.getElementById('brandChart'), {
+    type: 'bar',
+
+    data: {
+        labels: labels,
+        datasets: [{
+            label: 'Avtomobillar soni',
+            data: counts,
+            backgroundColor: '#2563eb',
+            borderRadius: 8,
+            barThickness: 35
+        }]
+    },
+
+    options: {
+        responsive: true,
+        maintainAspectRatio: true,
+
+        plugins: {
+            legend: {
+                display: true
+            }
+        },
+
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: {
+                    stepSize: 1
+                }
+            }
+        }
+    }
+});
+
+new Chart(document.getElementById('pieChart'), {
+    type: 'doughnut',
+
+    data: {
+        labels: labels,
+        datasets: [{
+            label: 'Avtomobillar soni',
+            data: counts,
+            backgroundColor: [
+                '#2563eb',
+                '#16a34a',
+                '#ea580c',
+                '#9333ea',
+                '#0891b2',
+                '#e11d48',
+                '#ca8a04',
+                '#64748b',
+                '#0d9488',
+                '#7c3aed'
+            ],
+            borderWidth: 2,
+            borderColor: '#ffffff'
+        }]
+    },
+
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                position: 'bottom'
+            }
+        }
+    }
+});
+</script>
+
+{% endblock %}
